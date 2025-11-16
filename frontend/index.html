@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Web Scraping API - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-spider"></i> Web Scraping API</h1>
+                <p class="subtitle">Advanced scraping with elegant interface</p>
+            </div>
+            <div class="header-stats" id="stats">
+                <div class="stat-card">
+                    <i class="fas fa-tasks"></i>
+                    <div>
+                        <span class="stat-value" id="totalJobs">-</span>
+                        <span class="stat-label">Total Jobs</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <span class="stat-value" id="completedJobs">-</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-key"></i>
+                    <div>
+                        <span class="stat-value" id="apiKeys">-</span>
+                        <span class="stat-label">API Keys</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="scrape"><i class="fas fa-search"></i> Quick Scrape</button>
+            <button class="tab-btn" data-tab="jobs"><i class="fas fa-list"></i> Jobs</button>
+            <button class="tab-btn" data-tab="api-keys"><i class="fas fa-key"></i> API Keys</button>
+            <button class="tab-btn" data-tab="docs"><i class="fas fa-book"></i> Documentation</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Quick Scrape Tab -->
+            <div class="tab-pane active" id="scrape">
+                <div class="card">
+                    <h2><i class="fas fa-bolt"></i> Quick Scrape</h2>
+                    <form id="scrapeForm">
+                        <div class="form-group">
+                            <label for="url">URL to Scrape</label>
+                            <input type="url" id="url" placeholder="https://example.com" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="scraperType">Scraper Type</label>
+                                <select id="scraperType">
+                                    <option value="html">HTML (Fast)</option>
+                                    <option value="selenium">Selenium (JavaScript)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="apiKey">API Key (Optional)</label>
+                                <input type="text" id="apiKey" placeholder="Your API key">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="extractImages">
+                                <span>Extract Images</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="extractLinks">
+                                <span>Extract Links</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Start Scraping
+                        </button>
+                    </form>
+
+                    <div id="scrapeResult" class="result-container" style="display: none;">
+                        <h3>Results</h3>
+                        <div class="result-actions">
+                            <button class="btn btn-sm" onclick="copyResult()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn btn-sm" onclick="downloadResult()">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        </div>
+                        <pre id="resultData"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jobs Tab -->
+            <div class="tab-pane" id="jobs">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tasks"></i> Scraping Jobs</h2>
+                        <button class="btn btn-sm" onclick="loadJobs()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="jobsTable">
+                            <thead>
+                                <tr>
+                                    <th>Job ID</th>
+                                    <th>URL</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobsTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center">No jobs found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Keys Tab -->
+            <div class="tab-pane" id="api-keys">
+                <div class="card">
+                    <h2><i class="fas fa-key"></i> API Key Management</h2>
+
+                    <form id="createKeyForm" class="create-key-form">
+                        <h3>Create New API Key</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="keyName">Name</label>
+                                <input type="text" id="keyName" placeholder="My API Key" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="keyDescription">Description</label>
+                                <input type="text" id="keyDescription" placeholder="Optional description">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="rateLimitMin">Rate Limit (per minute)</label>
+                                <input type="number" id="rateLimitMin" value="60" min="1" max="1000">
+                            </div>
+                            <div class="form-group">
+                                <label for="rateLimitHour">Rate Limit (per hour)</label>
+                                <input type="number" id="rateLimitHour" value="1000" min="1" max="10000">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Create API Key
+                        </button>
+                    </form>
+
+                    <div id="newKeyDisplay" class="alert alert-success" style="display: none;">
+                        <h4><i class="fas fa-check-circle"></i> API Key Created!</h4>
+                        <p>Save this key - it won't be shown again:</p>
+                        <div class="key-display">
+                            <code id="newKeyValue"></code>
+                            <button class="btn btn-sm" onclick="copyNewKey()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="keys-list" id="keysList">
+                        <h3>Your API Keys</h3>
+                        <div id="keysListContent">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documentation Tab -->
+            <div class="tab-pane" id="docs">
+                <div class="card">
+                    <h2><i class="fas fa-book"></i> API Documentation</h2>
+
+                    <div class="docs-section">
+                        <h3>Quick Start</h3>
+                        <p>Get started with the Web Scraping API in minutes:</p>
+                        <ol>
+                            <li>Create an API key in the "API Keys" tab</li>
+                            <li>Use the key in your requests via the <code>X-API-Key</code> header</li>
+                            <li>Start scraping!</li>
+                        </ol>
+                    </div>
+
+                    <div class="docs-section">
+                        <h3>Example: Quick Scrape</h3>
+                        <pre class="code-block">curl -X GET "http://localhost:8000/api/scrape/quick?url=https://example.com" \
+  -H "X-API-Key: your-api-key-here"</pre>
+                    </div>
+
+                    <div class="docs-section">
+                        <h3>Example: Advanced Scraping with Selectors</h3>
+                        <pre class="code-block">curl -X POST "http://localhost:8000/api/scrape" \
+  -H "X-API-Key: your-api-key-here" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com",
+    "scraper_type": "html",
+    "selectors": [
+      {
+        "name": "title",
+        "selector": "h1",
+        "selector_type": "css"
+      }
+    ],
+    "extract_images": true,
+    "extract_links": true
+  }'</pre>
+                    </div>
+
+                    <div class="docs-section">
+                        <h3>Endpoints</h3>
+                        <ul class="endpoint-list">
+                            <li><span class="method get">GET</span> <code>/api/scrape/quick</code> - Quick synchronous scraping</li>
+                            <li><span class="method post">POST</span> <code>/api/scrape</code> - Create scraping job</li>
+                            <li><span class="method get">GET</span> <code>/api/jobs/{job_id}</code> - Get job status</li>
+                            <li><span class="method get">GET</span> <code>/api/jobs</code> - List all jobs</li>
+                            <li><span class="method post">POST</span> <code>/api/jobs/{job_id}/export</code> - Export job data</li>
+                            <li><span class="method post">POST</span> <code>/api/auth/keys</code> - Create API key</li>
+                            <li><span class="method get">GET</span> <code>/health</code> - Health check</li>
+                        </ul>
+                    </div>
+
+                    <div class="docs-section">
+                        <h3>Full Documentation</h3>
+                        <p>Visit the interactive API documentation:</p>
+                        <a href="/docs" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-external-link-alt"></i> Swagger UI
+                        </a>
+                        <a href="/redoc" target="_blank" class="btn btn-secondary">
+                            <i class="fas fa-external-link-alt"></i> ReDoc
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
